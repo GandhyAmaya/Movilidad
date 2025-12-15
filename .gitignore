@@ -1,0 +1,21 @@
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtualenv
+.venv/
+env/
+venv/
+
+# Datos
+data/*
+!data/README.md
+
+# Env vars
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/

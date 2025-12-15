@@ -1,0 +1,10 @@
+
+pandas
+pyarrow
+redis
+pydantic
+python-dateutil
+clickhouse-driver
+fastapi
+uvicorn
+python-dotenv

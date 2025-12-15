@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - redis_data:/data
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:23-alpine
+    container_name: clickhouse
+    ports:
+      - "${CH_TCP_PORT:-9001}:9000"
+      - "${CH_HTTP_PORT:-8123}:8123"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8123/?query=SELECT%201 || exit 1",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    environment:
+      - CLICKHOUSE_DB=${CH_DATABASE:-gps}
+      - CLICKHOUSE_USER=${CH_USER:-default}
+      - CLICKHOUSE_PASSWORD=${CH_PASSWORD:-}
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
+
+volumes:
+  redis_data:
+  clickhouse_data:
+  clickhouse_logs:
